@@ -29,6 +29,7 @@
 .got svg{display:block;margin:0 auto;image-rendering:pixelated;animation:popout .5s steps(5) both}
 .got h3{margin:12px 0 2px;font:400 26px var(--f-head);color:var(--orange2);text-shadow:3px 3px 0 #FFD0E3}
 .got p{margin:2px 0;color:var(--ink)}
+.got .two{display:flex;justify-content:center;gap:14px}.got .two svg{margin:0}.got .two svg+svg{animation-delay:.25s}
 .extra{display:inline-block;margin-top:8px;padding:4px 12px;background:#FFF2B3;color:#8A5A00;font-weight:600;
   box-shadow:0 -3px 0 #F2A900,0 3px 0 #F2A900,-3px 0 0 #F2A900,3px 0 0 #F2A900}
 @keyframes shake{0%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
@@ -151,13 +152,14 @@ const T = {
     name: '昵称', phone: '手机号', email: '邮箱', or: '手机号和邮箱填一个就行（以后用同一个来认你）',
     go: '抽一只！', look: '进入我的主页',
     bkT: '我的预约', bkTi: 'Réservations', bkNone: '现在没有待来的预约 (｡･ω･｡) 去「预约拼豆」约一个吧', bkCancel: '取消预约', bkSure: '确定取消？再点一次', bkDone: '已经取消啦，座位已经空出来了', bkLate: '已经开始了，不能在网上取消，请联系店主', bkPpl: n => n + ' 人', bkErr: '取消没成功，请再试一次或联系店主', sending: '抽签中…',
-    got: n => `你捉到了「${n}」！`, prizeH: '哇！抽中了惊喜 (≧▽≦)',
+    got: n => `你捉到了「${n}」！`, got2: '双倍！一次捉到两只！', pair: (n, m) => `「${n}」和「${m}」`, prizeH: '哇！抽中了惊喜 (≧▽≦)',
     prize: x => ({'免费奶茶': '免费奶茶一杯，第二日即可兑换', '下次半价': '下次拼豆半价 ✿（60 天内有效）', '下次免单': '下次拼豆免单 ✿（60 天内有效）'}[x] || x), nth: n => `这是你的第 ${n} 只`, extra: x => ({'免费奶茶': '还中了：免费奶茶一杯 ✿ 跟店主说一声', '下次半价': '还中了：下次拼豆半价 ✿（60 天内）', '下次免单': '还中了：下次拼豆免单 ✿（60 天内）'}[x] || x),
     albT: '我的图鉴', albTi: 'Album', count: (n) => `已经捉到 <b>${n}</b> 只 · 集满 10 样免费拼豆一次`, reg: '森林居民', goHome: '进入我的主页 ✿ 看预约、换头像',
     pzT: '🎁 我的奖品', pzNote: '到店结账时再点「兑换」，兑换后把这一页给店主看（每张只能用一次，点了不能撤回，截图不算）', pzUse: '兑换', pzSure: '确定兑换？再点一次', pzDoing: '兑换中…', pzAt: d => `${d} 兑换`, pzOK: (n, d) => `兑换成功！${n}（${d}）给店主看一下吧 ✿`, pzE: {USED: '这张已经兑换过啦', EXPIRED: '这张已经过期了', TOO_EARLY: '奶茶要第二日起才能兑换', NET: '兑换没成功，请再试一次或找店主'}, pzName: {'免费奶茶': '免费奶茶一杯', '下次半价': '下次拼豆半价', '下次免单': '下次拼豆免单', '免费拼豆一次': '免费拼豆一次'},
     pzGot: d => `${d} 抽中`, pzUntil: d => `有效至 ${d}`, pzTea: '第二日起可兑换', pzSt: {pending: '待兑', used: '已兑', expired: '已过期'}, win: '❄ 冬日限定', avT: '我的头像', avLock: '集齐冬日限定 6 样，解锁下面 4 款冬日头像', avPick: '点一下换头像', avNone: '还没有头像，从下面挑一个吧', avDef: '头像', avWin: '❄ 冬日头像', avSaved: '头像换好啦 ✿',
     wsay: '搓搓小手<br>迎接冬天的好运啦', wsub: '☃️⸜💙🤍💙⸝☃️',
-    e: {CODE: '二维码过期啦，请重新扫一下柜台的码', TODAY: '今天已经抽过啦，明天再来～', ALL: '所有小可爱都捉齐啦，等冬日限定吧 ❄', CONTACT: '请填手机号或邮箱', NAME: '请填昵称（和第一次抽的时候一样）', NET: '网络有点问题，再试一次？'},
+    e: {NONE: '这个手机号 / 邮箱还没有抽签记录。之前抽过的话，请填抽签那次用的手机号或邮箱，昵称也要一样',
+      CODE: '二维码过期啦，请重新扫一下柜台的码', TODAY: '今天已经抽过啦，明天再来～', ALL: '所有小可爱都捉齐啦，等冬日限定吧 ❄', CONTACT: '请填手机号或邮箱', NAME: '请填昵称（和第一次抽的时候一样）', NET: '网络有点问题，再试一次？'},
     freeT: '免费拼豆一次！', freeP: '已经捉到 10 只小可爱啦 (≧▽≦)<br>不限时 · 下次到店在「我的图鉴」里给店主看', ok: '收下啦 ♡',
     fsay: '喵呜汪~ 吱吱嘎嘎！<br>哼哼啪呜，呱呱噜 ♪', fsub: '欢迎你回到森林'},
   fr: {navBook: 'Réserver', navAlbum: 'Mon espace ✿', h1: 'Tirage', fT: code ? 'Attrape un petit ami (｡･ω･｡)ﾉ' : 'Mon espace', fTi: code ? '抽签' : '我的主页',
@@ -165,13 +167,14 @@ const T = {
     name: 'Pseudo', phone: 'Téléphone', email: 'E-mail', or: 'Téléphone ou e-mail (le même à chaque fois)',
     go: 'Tirer !', look: 'Ouvrir mon espace',
     bkT: 'Mes réservations', bkTi: '我的预约', bkNone: 'Aucune réservation à venir (｡･ω･｡) Réservez dans « Réserver »', bkCancel: 'Annuler', bkSure: 'Sûr ? Touchez encore', bkDone: 'Réservation annulée, la place est libérée', bkLate: 'Déjà commencée : contactez la gérante pour annuler', bkPpl: n => n + ' pers.', bkErr: 'Annulation impossible, réessayez ou contactez la gérante', sending: 'Tirage…',
-    got: n => `Vous avez attrapé : ${n} !`, prizeH: 'Waouh, une surprise ! (≧▽≦)',
+    got: n => `Vous avez attrapé : ${n} !`, got2: 'Coup double !', pair: (n, m) => `Vous avez attrapé ${n} et ${m}`, prizeH: 'Waouh, une surprise ! (≧▽≦)',
     prize: x => ({'免费奶茶': 'Un thé au lait offert, à récupérer dès le lendemain', '下次半价': '-50 % sur la prochaine session ✿ (60 jours)', '下次免单': 'Prochaine session offerte ✿ (60 jours)'}[x] || x), nth: n => `C’est votre n° ${n}`, extra: x => ({'免费奶茶': 'Bonus : un thé au lait offert ✿ dites-le à la gérante', '下次半价': 'Bonus : -50 % sur la prochaine session ✿ (60 jours)', '下次免单': 'Bonus : prochaine session offerte ✿ (60 jours)'}[x] || x),
     albT: 'Mon album', albTi: '图鉴', count: (n) => `<b>${n}</b> trouvailles · 10 = une session offerte`, reg: 'Habitants de la forêt', goHome: 'Ouvrir mon espace ✿ réservations, avatar',
     pzT: '🎁 Mes cadeaux', pzNote: 'En boutique, au moment de payer, touchez « Utiliser » puis montrez cette page à la gérante (une seule fois, sans retour possible, pas de capture d’écran)', pzUse: 'Utiliser', pzSure: 'Sûr ? Touchez encore', pzDoing: 'Un instant…', pzAt: d => `utilisé le ${d}`, pzOK: (n, d) => `C’est validé ! ${n} (${d}) Montrez-le à la gérante ✿`, pzE: {USED: 'Ce cadeau a déjà été utilisé', EXPIRED: 'Ce cadeau a expiré', TOO_EARLY: 'Le thé au lait est à récupérer dès le lendemain', NET: 'Ça n’a pas marché, réessayez ou voyez avec la gérante'}, pzName: {'免费奶茶': 'Un thé au lait offert', '下次半价': '-50 % sur la prochaine session', '下次免单': 'Prochaine session offerte', '免费拼豆一次': 'Une session offerte'},
     pzGot: d => `gagné le ${d}`, pzUntil: d => `valable jusqu’au ${d}`, pzTea: 'à récupérer dès le lendemain', pzSt: {pending: 'À utiliser', used: 'Utilisé', expired: 'Expiré'}, win: '❄ Édition hiver', avT: 'Mon avatar', avLock: 'Complétez l’édition hiver (6) pour débloquer ces 4 avatars', avPick: 'Touchez pour changer', avNone: 'Pas encore d’avatar, choisissez-en un', avDef: 'Avatars', avWin: '❄ Avatars d’hiver', avSaved: 'Avatar changé ✿',
     wsay: 'On se frotte les mains,<br>la chance de l’hiver arrive !', wsub: '☃️⸜💙🤍💙⸝☃️',
-    e: {CODE: 'QR code expiré, scannez à nouveau celui du comptoir', TODAY: 'Déjà tiré aujourd’hui, revenez demain～', ALL: 'Vous les avez tous ! Attendez l’édition hiver ❄', CONTACT: 'Indiquez un téléphone ou un e-mail', NAME: 'Indiquez votre pseudo (le même que la première fois)', NET: 'Problème de réseau, réessayez ?'},
+    e: {NONE: 'Aucun tirage avec ce numéro / cet e-mail. Si vous avez déjà tiré, indiquez le même numéro ou e-mail (et le même pseudo) que ce jour-là',
+      CODE: 'QR code expiré, scannez à nouveau celui du comptoir', TODAY: 'Déjà tiré aujourd’hui, revenez demain～', ALL: 'Vous les avez tous ! Attendez l’édition hiver ❄', CONTACT: 'Indiquez un téléphone ou un e-mail', NAME: 'Indiquez votre pseudo (le même que la première fois)', NET: 'Problème de réseau, réessayez ?'},
     freeT: 'Session offerte !', freeP: '10 petits amis attrapés (≧▽≦)<br>Sans limite de temps · montrez votre album à la gérante', ok: 'Merci ♡',
     fsay: 'Mrrp woofu~ squee quaak!<br>Oinku pawoo, ribbi huff ♪', fsub: 'Bon retour dans la forêt !'}
 };
@@ -262,11 +265,12 @@ async function pickAvatar(av) {
 }
 let albumNow = [];
 function renderGot(r) {
-  const a = A[r.item];
+  const a = A[r.item], a2 = A[r.item2];
   $('resWin').hidden = false;
   const bush = PX(['....OOOO....', '..OOggGgOO..', '.OgGggggGgO.', 'OggggGggggGO', 'OgGggggggggO', 'OggggggGgggO', '.OgGgggggGO.', '..OOOOOOOO..'], {O: '#2F5A2A', g: '#6BAA4A', G: '#A9D46A'}, 'bush', 7);
   $('resWin').innerHTML = bar('✿', 'Surprise') + `<div class="win-body stage">${bush}
-    <div class="got" id="got">${a ? `${PX(a.rows, a.pal, '', 6)}<h3>${t().got(esc(nameOf(r.item)))}</h3><p>${t().nth(r.nth)}</p>`
+    <div class="got" id="got">${a && a2 ? `<div class="two">${PX(a.rows, a.pal, '', 6)}${PX(a2.rows, a2.pal, '', 6)}</div><h3>${t().got2}</h3><p>${t().pair(esc(nameOf(r.item)), esc(nameOf(r.item2)))}</p><p>${t().nth(r.nth)}</p>`
+      : a ? `${PX(a.rows, a.pal, '', 6)}<h3>${t().got(esc(nameOf(r.item)))}</h3><p>${t().nth(r.nth)}</p>`
       : `${PX(['..y...y..', '...y.y...', '....y....', 'OOOOyOOOO', 'OccyyyccO', 'OyyyyyyyO', 'OccyyyccO', '.OccyccO.', '.OccyccO.', '.OccyccO.', '.OOOOOOO.'], {O: '#3B2C2A', c: '#E5413A', y: '#F2C14E'}, '', 8)}
          <h3>${t().prizeH}</h3><span class="extra">${t().prize(r.extra)}</span>`}</div></div>`;
   $('resWin').scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -324,7 +328,8 @@ async function doLook() {
   try {
     const q = new URLSearchParams({action: 'me', ...payload()});
     const r = await fetch(API + '?' + q).then(x => x.json());
-    if (r.ok) (albumNow = r.album, renderAlbum(r.album, r.avatar, r.prizes)); else { msg = t().e[r.error] || t().e.NET; renderForm(); }
+    if (r.ok) { albumNow = r.album; renderAlbum(r.album, r.avatar, r.prizes); if (!r.album.length && !(r.prizes || []).length) { msg = t().e.NONE; renderForm(); } }   // 查无记录要说清楚，别让客人以为奖品丢了（NONE_HINT）
+    else { msg = t().e[r.error] || t().e.NET; renderForm(); }
   } catch (e) { msg = t().e.NET; renderForm(); }
 }
 
