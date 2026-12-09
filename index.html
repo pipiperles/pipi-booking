@@ -247,8 +247,8 @@ function renderDone(){const b=st.done,d=new Date(b.date+'T12:00:00');
 }
 /* 临时公告：老板 12-11/13/14/15 不在（2026-12-09）。巴黎时间过了 until 当天就不再弹；关掉后同一次浏览不再弹 */
 const NOTICE={id:'away-1211',until:'2026-12-15',
-  zh:{h:'小通知 ♡',away:'老板有事不在店里',days:['12.11','12.13','12.14','12.15'],pick:'这几天的烫豆，只能这两天来拿：',ok:['12.12','12.16'],end:'介意的宝宝可以之后再约哦～',btn:'知道啦'},
-  fr:{h:'Petite annonce ♡',away:'La gérante sera absente les',days:['11/12','13/12','14/12','15/12'],pick:'Les créations repassées de ces jours-là ne pourront être récupérées que le :',ok:['12/12','16/12'],end:'Si cela vous dérange, vous pouvez réserver plus tard～',btn:'Compris'}};
+  zh:{h:'小通知 ♡',away:'老板有事不在店里',days:['12.11','12.13','12.14','12.15'],pick:'这几天的烫豆，可以这样来拿：',ok:['12.12','12.16 及以后'],end:'介意的宝宝可以之后再约哦～',btn:'知道啦'},
+  fr:{h:'Petite annonce ♡',away:'La gérante sera absente les',days:['11/12','13/12','14/12','15/12'],pick:'Les créations repassées de ces jours-là pourront être récupérées :',ok:['le 12/12','à partir du 16/12'],end:'Si cela vous dérange, vous pouvez réserver plus tard～',btn:'Compris'}};
 function renderNotice(){const el=document.getElementById('notice');let seen=false;
   try{seen=sessionStorage.getItem('pipi-notice')===NOTICE.id}catch(x){}
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
