@@ -26,9 +26,11 @@
 /* 圣诞季（2026-12-19 小柱要的，到 12-28）：原来的插图换成集卡里的冬季像素角色 + 下雪；过了 XMAS_TO 自动恢复 */
 .xmas .deco,.xmas .palm,.xmas .plant,.xmas .tama,.xmas .heart-big{display:none!important}
 .xd{position:absolute;pointer-events:none;z-index:2;image-rendering:pixelated;height:auto}
-.xd-tree{width:58px;right:150px;top:-4px}
-.xd-snowman{width:50px;right:96px;top:92px}
-.xd-deer{width:56px;right:22px;top:100px;transform:scaleX(-1)}
+.xd-scene{position:absolute;right:130px;top:-8px;width:190px;height:196px;pointer-events:none;z-index:2}
+.xd-scene svg{position:absolute;display:block;height:auto;image-rendering:pixelated}
+.xd-scene .tree{width:174px;left:8px;top:0}
+.xd-scene .sman{width:62px;left:-40px;bottom:6px}
+.xd-scene .gift{bottom:0}
 .xd-bear{width:50px;left:-20px;bottom:34px}
 .xd-ginger{width:44px;right:22px;bottom:-14px;transform:rotate(8deg)}
 .xd-santa{width:62px;left:-24px;bottom:-22px;transform:rotate(-6deg)}
@@ -39,8 +41,19 @@
 .xmas .win-bar{position:relative}
 .xmas .win-bar::after{content:"";position:absolute;left:14px;right:14px;bottom:-11px;height:10px;z-index:3;pointer-events:none;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%233B2C2A' d='M0 1h48v1H0z'/%3E%3Cpath fill='%23E5413A' d='M5 2h2v1H5zM4 3h4v4H4z'/%3E%3Cpath fill='%23F2C14E' d='M17 2h2v1h-2zM16 3h4v4h-4z'/%3E%3Cpath fill='%233E8E4A' d='M29 2h2v1h-2zM28 3h4v4h-4z'/%3E%3Cpath fill='%235A8FD6' d='M41 2h2v1h-2zM40 3h4v4h-4z'/%3E%3C/svg%3E") repeat-x;background-size:48px 10px}
+/* 圣诞老人坐雪橇从右上角飞过、从左边出画，循环 */
+#flyband{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+.fly{position:absolute;top:0;left:0;display:flex;align-items:flex-end;gap:3px;animation:flyby 22s linear infinite;will-change:transform}
+.fly svg{display:block;height:auto}
+.fly .deer{position:relative;width:44px}.fly .deer svg{width:44px}.fly .deer svg+svg{position:absolute;left:0;bottom:0;opacity:0}
+.fly .deer.f2 svg{opacity:0}.fly .deer.f2 svg+svg{opacity:1}
+.fly .rope{width:14px;height:3px;background:#F2C14E;margin-bottom:22px}
+.fly .sled{width:66px}
+/* 右上角进场 → 往左下滑 → 到屏幕左侧中间出画，后半程停在画外，22 秒一轮 */
+@keyframes flyby{0%{transform:translate(100vw,6vh)}20%{transform:translate(62vw,14vh)}40%{transform:translate(24vw,29vh)}55%{transform:translate(-100%,46vh)}100%{transform:translate(-100%,46vh)}}
+@media (max-width:760px){.fly .deer,.fly .deer svg{width:32px}.fly .sled{width:48px}.fly .rope{width:10px;margin-bottom:16px}}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
-@media (max-width:760px){.xd-tree{width:46px;right:96px;top:2px}.xd-snowman{display:none}.xd-deer{width:44px;right:6px;top:148px}.xd-bear{left:-14px;width:40px}.xd-santa{left:-12px;width:48px}}
+@media (max-width:760px){.xd-scene{right:2px;top:88px;transform:scale(.5);transform-origin:top right}.xd-bear{left:-14px;width:40px}.xd-santa{left:-12px;width:48px}}
 </style>
 </head>
 <body>
@@ -76,6 +89,7 @@
 <div class="bar" id="bar"></div>
 <div class="npop" id="notice" role="dialog" aria-modal="true" aria-labelledby="noticeH" hidden></div>
 
+<div id="flyband" aria-hidden="true" hidden></div>
 <canvas id="snow" aria-hidden="true" hidden></canvas>
 <script src="collect/animals.js?v=20261117a"></script>
 <script src="shared.js?v=20261116h"></script>
@@ -295,8 +309,22 @@ const XMAS=parisToday()<=XMAS_TO&&!!window.PIPI_WINTER;
 const WS=k=>(window.PIPI_WINTER||[]).find(x=>x.key===k);
 const xs=(k,cls)=>{if(!XMAS)return'';const w=WS(k);return w?pix(w.rows,w.pal,cls):''};
 function startXmas(){if(!XMAS)return;document.documentElement.classList.add('xmas');
-  document.getElementById('xdeco').innerHTML=xs('xmastree','xd xd-tree')+xs('snowman','xd xd-snowman')+xs('reindeer','xd xd-deer');
+  /* 右上角：大圣诞树，雪人站在树下，树脚堆一圈礼物 */
+  const GIFT=['..y.y..','...y...','OOOyOOO','OccyccO','OyyyyyO','OccyccO','OOOOOOO'];
+  const gifts=[['#E5413A','#F2C14E',-6,26],['#5A8FD6','#FFF4E2',18,34],['#3E8E4A','#F2C14E',50,24],['#EF84AE','#FFF4E2',70,38],['#F2C14E','#E5413A',106,28],['#8A5CC9','#F2C14E',130,34],['#E5413A','#FFF4E2',160,26],['#3E8E4A','#EF84AE',182,22]]
+    .map(([c,y,l,w])=>pix(GIFT,{O:'#3B2C2A',c,y},'gift').replace('<svg ',`<svg style="left:${l}px;width:${w}px" `)).join('');
+  document.getElementById('xdeco').innerHTML=`<div class="xd-scene">${xs('xmastree','tree')}${xs('snowman','sman')}${gifts}</div>`;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  /* 雪橇：两头驯鹿在前（左），绳子，圣诞老人坐在雪橇上（同抽签页冬日之夜的雪橇） */
+  const sa=WS('santa'),rd=WS('reindeer');
+  if(sa&&rd){const SL=['OO..................','OrO.................','OrrO................','OrrrOOOOOOOOOOOOOOOO','OrrrrrrrrrrrrrrrrrrO','ORrrrrgggggggggrrrRO','.ORRRRRRRRRRRRRRRRO.','..OyO..........OyO..','yyyyyyyyyyyyyyyyyyyy'];
+    const g=Array.from({length:20},()=>Array(20).fill('.'));
+    sa.rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')g[y][x+3]=c}));
+    SL.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')g[y+11][x]=c}));
+    const sled=pix(g.map(r=>r.join('')),{...sa.pal,k:'#2B211C',y:'#F2C14E',g:'#F2C14E'},'sled');
+    const deer=f=>`<span class="deer${f?' f2':''}">${pix(rd.walk[0],rd.pal,'')}${pix(rd.walk[1],rd.pal,'')}</span>`;
+    const fb=document.getElementById('flyband');fb.innerHTML=`<div class="fly">${deer(0)}${deer(1)}<span class="rope"></span>${sled}</div>`;fb.hidden=false;
+    setInterval(()=>{if(!document.hidden)fb.querySelectorAll('.deer').forEach(e=>e.classList.toggle('f2'))},400)}
   const cv=document.getElementById('snow'),cx=cv.getContext('2d');cv.hidden=false;let W=0,H=0,flakes=[],raf=0;
   const size=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
     const n=Math.min(110,Math.round(W/7));while(flakes.length<n)flakes.push(mk(true));flakes.length=n};
