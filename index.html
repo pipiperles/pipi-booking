@@ -20,10 +20,32 @@
 .npop .days b.ok{background:#FFD0E3;border-color:var(--orange2);color:var(--orange2)}
 .npop .go{display:block;margin:14px auto 0}
 .npop .fr2{font-size:13px;font-style:italic;opacity:.8}
+.npop .hrs{margin:4px 0 12px;display:grid;gap:8px}
+.npop .hrs div{display:flex;align-items:center;gap:10px}
+.npop .hrs b{background:#FFD0E3;border:2px solid var(--orange2);color:var(--orange2);padding:2px 8px;font:600 15px var(--f-num);flex:none}
+/* 圣诞季（2026-12-19 小柱要的，到 12-28）：原来的插图换成集卡里的冬季像素角色 + 下雪；过了 XMAS_TO 自动恢复 */
+.xmas .deco,.xmas .palm,.xmas .plant,.xmas .tama,.xmas .heart-big{display:none!important}
+.xd{position:absolute;pointer-events:none;z-index:2;image-rendering:pixelated;height:auto}
+.xd-tree{width:58px;right:150px;top:-4px}
+.xd-snowman{width:50px;right:96px;top:92px}
+.xd-deer{width:56px;right:22px;top:100px;transform:scaleX(-1)}
+.xd-bear{width:50px;left:-20px;bottom:34px}
+.xd-ginger{width:44px;right:22px;bottom:-14px;transform:rotate(8deg)}
+.xd-santa{width:62px;left:-24px;bottom:-22px;transform:rotate(-6deg)}
+.xd-side{position:static;justify-self:center;display:flex;gap:10px;align-items:flex-end}
+.xd-side svg{width:76px;height:auto}.xd-side svg:first-child{width:110px}
+.xmas .win::before{content:"";position:absolute;left:10px;right:10px;top:-9px;height:12px;z-index:3;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 6h4V3h6V0h8v3h6v3h6V4h6v8H0z'/%3E%3Cpath fill='%23D7DDEB' d='M0 10h36v2H0z'/%3E%3C/svg%3E") repeat-x;background-size:36px 12px}
+.xmas .win-bar{position:relative}
+.xmas .win-bar::after{content:"";position:absolute;left:14px;right:14px;bottom:-11px;height:10px;z-index:3;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%233B2C2A' d='M0 1h48v1H0z'/%3E%3Cpath fill='%23E5413A' d='M5 2h2v1H5zM4 3h4v4H4z'/%3E%3Cpath fill='%23F2C14E' d='M17 2h2v1h-2zM16 3h4v4h-4z'/%3E%3Cpath fill='%233E8E4A' d='M29 2h2v1h-2zM28 3h4v4h-4z'/%3E%3Cpath fill='%235A8FD6' d='M41 2h2v1h-2zM40 3h4v4h-4z'/%3E%3C/svg%3E") repeat-x;background-size:48px 10px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+@media (max-width:760px){.xd-tree{width:46px;right:96px;top:2px}.xd-snowman{display:none}.xd-deer{width:44px;right:6px;top:148px}.xd-bear{left:-14px;width:40px}.xd-santa{left:-12px;width:48px}}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div id="xdeco" aria-hidden="true"></div>
   <!-- 装饰 -->
   <div class="deco cd" aria-hidden="true"></div>
   <div class="deco checker hide-sm" style="right:0;top:0" aria-hidden="true"></div>
@@ -54,6 +76,8 @@
 <div class="bar" id="bar"></div>
 <div class="npop" id="notice" role="dialog" aria-modal="true" aria-labelledby="noticeH" hidden></div>
 
+<canvas id="snow" aria-hidden="true" hidden></canvas>
+<script src="collect/animals.js?v=20261117a"></script>
 <script src="shared.js?v=20261116h"></script>
 <script>
 /* 流程：选哪天 → 几点来 → 待多久 → 几个人 → 填联系方式 → 提交
@@ -65,7 +89,7 @@ const T={
   pickT:'选时间 (｡･ω･｡)ﾉ',pickTi:'Choisir l’horaire',
   s1:'哪天来玩',s2:'几点来',s3:'待多久',s4:'几个人 (๑•̀ㅂ•́)و✧',
   wd:'日一二三四五六',wdp:'周',today:'今天',
-  h:'小时',free:'不限时',untilClose:'到 20:00',hourly:'按时 {r} €',p4:'4h 套餐 32 €',p6:'6h 套餐 42 €',freeP:'35 €',
+  h:'小时',free:'不限时',untilClose:'到 20:00',shortDay:'这天提早关门：营业到',hourly:'按时 {r} €',p4:'4h 套餐 32 €',p6:'6h 套餐 42 €',freeP:'35 €',
   weekendNote:'周末和节假日没有不限时，4 小时、6 小时有套餐价。',priceNote:'价格每人，仅供参考，到店按实际时长结算。',
   maxNote:'一次最多约 {n} 人。更多人或包场，请直接联系店主。',noRoom:'这个时段约满了，换个时间试试。',
   leftT:'当前时段剩余',leftTi:'Places disponibles',seatU:'座',seatUi:'places',pickFirst:'选好时间后显示',fullW:'约满',
@@ -86,7 +110,7 @@ const T={
   pickT:'Horaire',pickTi:'',
   s1:'Date',s2:'Heure d’arrivée',s3:'Durée',s4:'Combien de personnes ?',
   wd:['dim','lun','mar','mer','jeu','ven','sam'],wdp:'',today:'auj.',
-  h:'h',free:'Illimité',untilClose:'jusqu’à 20h',hourly:'{r} €',p4:'forfait 32 €',p6:'forfait 42 €',freeP:'35 €',
+  h:'h',free:'Illimité',untilClose:'jusqu’à 20h',shortDay:'Fermeture anticipée ce jour-là :',hourly:'{r} €',p4:'forfait 32 €',p6:'forfait 42 €',freeP:'35 €',
   weekendNote:'Le week-end et les jours fériés : forfaits 4h et 6h, pas d’illimité.',priceNote:'Prix par personne, indicatifs, réglés sur place selon la durée réelle.',
   maxNote:'{n} personnes maximum. Pour un groupe plus grand ou une privatisation, contactez-nous.',noRoom:'Complet sur ce créneau, essayez un autre horaire.',
   leftT:'Places disponibles',leftTi:'sur ce créneau',seatU:'',seatUi:'places',pickFirst:'après le choix de l’horaire',fullW:'Complet',
@@ -129,7 +153,11 @@ function frHolidays(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=b>>2,e=b%4,f=M
 const isWeekend=ds=>{const d=new Date(ds+'T12:00:00').getDay();return d===0||d===6||frHolidays(+ds.slice(0,4)).includes(ds)};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const todayStr=()=>ymd(new Date());
-const endOf=()=>st.dur==='free'?CONFIG.close:st.start+st.dur;
+/* 特殊营业时间（2026-12-19 小柱定）：平安夜 17:00 关门，圣诞节 19:00 关门；可选时段、时长、不限时的结束时间都跟着变 */
+const SHORT_DAYS={'2026-12-24':17*60,'2026-12-25':19*60};
+const closeOf=ds=>SHORT_DAYS[ds]||CONFIG.close;
+const untilTxt=ds=>{const c=closeOf(ds||todayStr());return c===CONFIG.close?t('untilClose'):(lang==='zh'?'到 '+hm(c):'jusqu’à '+(c/60)+'h')};
+const endOf=()=>st.dur==='free'?closeOf(st.date):st.start+st.dur;
 const ready=()=>st.date&&st.start!=null&&st.dur!=null;
 const wdName=d=>lang==='zh'?t('wdp')+T.zh.wd[d.getDay()]:T.fr.wd[d.getDay()];
 function takenSet(){const s=new Set();if(!ready())return s;const w={start:st.start,end:endOf()};
@@ -156,16 +184,16 @@ function renderPrice(){const el=document.getElementById('price'),r=T[lang].prRow
   el.innerHTML=winBar(t('prT'),t('prTi'))+`<div class="win-body"><div class="pcols">${col(t('prWd'),r.wd,'wd')}${col(t('prWe'),r.we,'we')}</div><p class="note">${t('prNote')}</p></div>`}
 function renderPick(){
   const days=[];for(let i=0;i<CONFIG.daysAhead;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(d)}
-  const ds=st.date,times=[];for(let m=CONFIG.open;m<CONFIG.close;m+=CONFIG.step)times.push(m);
+  const ds=st.date,times=[];for(let m=CONFIG.open;m<closeOf(ds);m+=CONFIG.step)times.push(m);
   const past=m=>ds===todayStr()&&m<=nowMin();
   const free=ready()?freeCount():0,max=Math.min(free,CONFIG.maxSeats);
-  document.getElementById('pick').innerHTML=winBar(t('pickT'),t('pickTi'))+`<img class="palm" src="img/palm.png" alt="" aria-hidden="true"><img class="plant" src="img/plant.png" alt="" aria-hidden="true"><div class="win-body">
+  document.getElementById('pick').innerHTML=winBar(t('pickT'),t('pickTi'))+`<img class="palm" src="img/palm.png" alt="" aria-hidden="true"><img class="plant" src="img/plant.png" alt="" aria-hidden="true">${xs('polarbear','xd xd-bear')}${xs('ginger','xd xd-ginger')}<div class="win-body">
    <div class="q"><h3>${t('s1')}</h3><div class="days">${days.map((d,i)=>{const v=ymd(d);
      return `<button class="day ${isWeekend(v)?'we':''} ${v===ds?'on':''}" data-date="${v}"><small>${i===0?t('today'):wdName(d)}</small><b>${d.getDate()}</b><small>${lang==='zh'?(d.getMonth()+1)+'月':['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.getMonth()]}</small></button>`}).join('')}</div></div>
    <div class="q ${ds?'':'off'}"><h3>${t('s2')}</h3><div class="grid">${times.map(m=>`<button class="opt ${m===st.start?'on':''}" data-start="${m}" ${!ds||past(m)?'disabled':''}>${hm(m)}</button>`).join('')}</div></div>
-   <div class="q ${ds&&st.start!=null?'':'off'}"><h3>${t('s3')}</h3><div class="grid">${(ds?durOptions(ds):durOptions(todayStr())).map(o=>{const over=o.v!=='free'&&st.start!=null&&st.start+o.v>CONFIG.close;
-     return `<button class="opt ${o.v===st.dur?'on':''}" data-dur="${o.v}" ${over||st.start==null?'disabled':''}>${o.v==='free'?t('free'):(o.v/60)+' '+t('h')}<small>${o.v==='free'?t('untilClose')+' · ':''}${o.p}</small></button>`}).join('')}</div>
-     <p class="note">${ds&&isWeekend(ds)?t('weekendNote')+' ':''}${t('priceNote')}</p></div>
+   <div class="q ${ds&&st.start!=null?'':'off'}"><h3>${t('s3')}</h3><div class="grid">${(ds?durOptions(ds):durOptions(todayStr())).map(o=>{const over=o.v!=='free'&&st.start!=null&&st.start+o.v>closeOf(ds);
+     return `<button class="opt ${o.v===st.dur?'on':''}" data-dur="${o.v}" ${over||st.start==null?'disabled':''}>${o.v==='free'?t('free'):(o.v/60)+' '+t('h')}<small>${o.v==='free'?untilTxt(ds)+' · ':''}${o.p}</small></button>`}).join('')}</div>
+     <p class="note">${ds&&SHORT_DAYS[ds]?`<b>${t('shortDay')} ${hm(closeOf(ds))}</b> `:''}${ds&&isWeekend(ds)?t('weekendNote')+' ':''}${t('priceNote')}</p></div>
    <div class="q ${ready()?'':'off'}"><h3>${t('s4')}</h3>
      ${ready()&&!free?`<p class="err">${t('noRoom')}</p>`:`<div class="ppl">${Array.from({length:CONFIG.maxSeats},(_,i)=>i+1).map(n=>`<button class="opt ${n===st.n?'on':''}" data-n="${n}" ${!ready()||n>max?'disabled':''}>${n}</button>`).join('')}</div>
      <p class="note">${t('maxNote',{n:CONFIG.maxSeats})}</p>`}
@@ -183,10 +211,10 @@ function renderSide(){
     <dt>${t('kPpl')}</dt><dd>${st.n?t('people',{n:st.n}):t('none')}</dd></dl></div></section>
   <section class="win tips">${winBar(t('tipsT'),t('tipsTi'))}<div class="win-body"><ul>${T[lang].tips.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>
   ${api.live?'':`<div class="sticky"><img class="pixcat" src="img/pixelcat.png" alt="" aria-hidden="true">${t('demo')}${lang==='zh'?`<i>${T.fr.demo}</i>`:''}</div>`}
-  <img class="tama" src="img/tamagotchi.png" alt="" aria-hidden="true">`;
+  <img class="tama" src="img/tamagotchi.png" alt="" aria-hidden="true">${XMAS?`<div class="xd xd-side">${xs('xmastree','')}${xs('snowman','')}</div>`:''}`;
 }
 function renderContact(){const f=st.form,e=st.errors;
-  document.getElementById('contact').innerHTML=winBar(t('contactT'),t('contactTi'))+`<img class="heart-big" src="img/heart-big.png" alt="" aria-hidden="true"><div class="win-body">
+  document.getElementById('contact').innerHTML=winBar(t('contactT'),t('contactTi'))+`<img class="heart-big" src="img/heart-big.png" alt="" aria-hidden="true">${xs('santa','xd xd-santa')}<div class="win-body">
   <label class="field"><span>${t('name')} <em>*</em></span><input type="text" id="f-name" autocomplete="name" maxlength="60" value="${esc(f.name)}">${e.name?`<span class="err">${t('eName')}</span>`:''}</label>
   <p class="contact-hint${e.contact?' bad':''}">${e.contact?t('eContact'):t('contactHint')}</p>
   <div class="field"><span>${t('phone')}</span><div class="phone">
@@ -246,21 +274,38 @@ function renderDone(){const b=st.done,d=new Date(b.date+'T12:00:00');
     <p><button class="btn2" id="again">${t('again')}</button></p></div></section>`;
 }
 /* 临时公告：老板 12-11/13/14/15 不在（2026-12-09）。巴黎时间过了 until 当天就不再弹；关掉后同一次浏览不再弹 */
-const NOTICE={id:'away-1211',until:'2026-12-15',
-  zh:{h:'小通知 ♡',away:'老板这几天有事不在店里',days:['12.11','12.13','12.14','12.15'],pick:'这几天的烫豆，可以这样来拿：',ok:['12.12','12.16 及以后'],end:'介意的宝宝可以之后再约哦～',btn:'知道啦'},
-  fr:{h:'Petite annonce ♡',away:'La gérante sera absente les',days:['11/12','13/12','14/12','15/12'],pick:'Les créations repassées de ces jours-là pourront être récupérées :',ok:['le 12/12','à partir du 16/12'],end:'Si cela vous dérange, vous pouvez réserver plus tard～',btn:'Compris'}};
+const NOTICE={id:'xmas-hours-2026',until:'2026-12-25',
+  zh:{h:'圣诞营业时间 ♡',rows:[['12.24','平安夜 · 营业到 17:00'],['12.25','圣诞节 · 营业到 19:00']],end:'其他日子照常 12:00 – 20:00，圣诞快乐～',btn:'知道啦'},
+  fr:{h:'Horaires de Noël ♡',rows:[['24/12','Réveillon · fermeture à 17h'],['25/12','Noël · fermeture à 19h']],end:'Les autres jours : 12h – 20h comme d’habitude. Joyeux Noël～',btn:'Compris'}};
 function renderNotice(){const el=document.getElementById('notice');let seen=false;
   try{seen=sessionStorage.getItem('pipi-notice')===NOTICE.id}catch(x){}
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
   if(seen||today>NOTICE.until){el.hidden=true;return}
-  const n=NOTICE[lang],chips=(a,c)=>`<div class="days">${a.map(d=>`<b class="${c}">${d}</b>`).join('')}</div>`;
+  const n=NOTICE[lang];
   el.innerHTML=`<div class="sticky"><img class="pixcat" src="img/pixelcat.png" alt="" aria-hidden="true"><h3 id="noticeH">${n.h}</h3>
-    <p>${n.away}</p>${chips(n.days,'')}<p>${n.pick}</p>${chips(n.ok,'ok')}<p>${n.end}</p>
+    <div class="hrs">${n.rows.map(([d,x])=>`<div><b>${d}</b><span>${x}</span></div>`).join('')}</div><p>${n.end}</p>
     <button type="button" class="go" id="noticeOk">${n.btn}</button></div>`;
   el.hidden=false}
 document.getElementById('notice').addEventListener('click',e=>{if(e.target.id==='noticeOk'||e.target.id==='notice'){
   document.getElementById('notice').hidden=true;try{sessionStorage.setItem('pipi-notice',NOTICE.id)}catch(x){}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('notice').hidden){document.getElementById('notice').hidden=true;try{sessionStorage.setItem('pipi-notice',NOTICE.id)}catch(x){}}});
+const XMAS_TO='2026-12-28';
+const parisToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
+const XMAS=parisToday()<=XMAS_TO&&!!window.PIPI_WINTER;
+const WS=k=>(window.PIPI_WINTER||[]).find(x=>x.key===k);
+const xs=(k,cls)=>{if(!XMAS)return'';const w=WS(k);return w?pix(w.rows,w.pal,cls):''};
+function startXmas(){if(!XMAS)return;document.documentElement.classList.add('xmas');
+  document.getElementById('xdeco').innerHTML=xs('xmastree','xd xd-tree')+xs('snowman','xd xd-snowman')+xs('reindeer','xd xd-deer');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=document.getElementById('snow'),cx=cv.getContext('2d');cv.hidden=false;let W=0,H=0,flakes=[],raf=0;
+  const size=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
+    const n=Math.min(110,Math.round(W/7));while(flakes.length<n)flakes.push(mk(true));flakes.length=n};
+  const mk=any=>({x:Math.random()*W,y:any?Math.random()*H:-8,s:[3,3,4,4,5,6][Math.floor(Math.random()*6)],v:.35+Math.random()*.8,d:Math.random()*6.28,a:.55+Math.random()*.4});
+  const tick=()=>{cx.clearRect(0,0,W,H);for(const f of flakes){f.y+=f.v;f.d+=.012;const x=Math.round(f.x+Math.sin(f.d)*12),y=Math.round(f.y);
+      cx.globalAlpha=f.a;cx.fillStyle='#fff';cx.fillRect(x,y,f.s,f.s);if(f.s>=4){cx.fillRect(x-1,y+1,f.s+2,f.s-2);cx.fillRect(x+1,y-1,f.s-2,f.s+2)}
+      if(y>H+6)Object.assign(f,mk(false))}raf=requestAnimationFrame(tick)};
+  size();addEventListener('resize',size);tick();
+  document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden)tick()})}
 function renderAll(){document.documentElement.lang=lang==='zh'?'zh-CN':'fr';renderNotice();
   document.getElementById('t-title').textContent=t('title');document.getElementById('nav-book').textContent=t('navBook');document.getElementById('nav-album').textContent=t('navAlbum');document.getElementById('t-sub').textContent=t('sub');
   document.getElementById('addr').textContent=CONFIG.address;
@@ -274,9 +319,9 @@ const rerender=()=>{clampN();renderPick();renderSide();renderBar()};
 document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el||el.disabled)return;
   if(el.classList.contains('meow-cat')){feedCat(el);return}
   if(el.dataset.lang){lang=el.dataset.lang;try{localStorage.setItem('pipi-lang',lang)}catch(x){}renderAll();return}
-  if(el.dataset.date){st.date=el.dataset.date;st.msg='';if(st.start!=null&&st.date===todayStr()&&st.start<=nowMin())st.start=null;
+  if(el.dataset.date){st.date=el.dataset.date;st.msg='';if(st.start!=null&&st.date===todayStr()&&st.start<=nowMin())st.start=null;if(st.start!=null&&st.start>=closeOf(st.date))st.start=null;if(st.start!=null&&st.dur!=null&&st.dur!=='free'&&st.start+st.dur>closeOf(st.date))st.dur=null;
     if(st.dur==='free'&&isWeekend(st.date)||[240,360].includes(st.dur)&&!isWeekend(st.date))st.dur=null;rerender();loadBusy();return}
-  if(el.dataset.start){st.start=+el.dataset.start;st.msg='';if(st.dur!=null&&st.dur!=='free'&&st.start+st.dur>CONFIG.close)st.dur=null;rerender();return}
+  if(el.dataset.start){st.start=+el.dataset.start;st.msg='';if(st.dur!=null&&st.dur!=='free'&&st.start+st.dur>closeOf(st.date))st.dur=null;rerender();return}
   if(el.dataset.dur){st.dur=el.dataset.dur==='free'?'free':+el.dataset.dur;st.msg='';rerender();return}
   if(el.dataset.n){st.n=+el.dataset.n;rerender();return}
   if(el.id==='submit'){submit();return}
@@ -308,6 +353,7 @@ async function submit(){const f=st.form,er={};
   }catch(x){st.sending=false;st.msg=t('eNet');renderPick();renderBar()}
 }
 renderAll();
+startXmas();
 </script>
 </body>
 </html>
