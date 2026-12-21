@@ -169,8 +169,8 @@ function frHolidays(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=b>>2,e=b%4,f=M
 const isWeekend=ds=>{const d=new Date(ds+'T12:00:00').getDay();return d===0||d===6||frHolidays(+ds.slice(0,4)).includes(ds)};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const todayStr=()=>ymd(new Date());
-/* 特殊营业时间（2026-12-19 小柱定）：圣诞节 19:00 关门；可选时段、时长、不限时的结束时间都跟着变 */
-const SHORT_DAYS={'2026-12-25':19*60};
+/* 特殊营业时间（2026-12-19 小柱定）：12-23 19:00 关门（12-21 改：25 号恢复正常营业）；可选时段、时长、不限时的结束时间都跟着变 */
+const SHORT_DAYS={'2026-12-23':19*60};
 /* 休息日（2026-12-21 小柱定：12-24 改为休息）：日期显示「休息」，不能选 */
 const CLOSED_DAYS=['2026-12-24'];
 const closeOf=ds=>SHORT_DAYS[ds]||CONFIG.close;
@@ -292,9 +292,9 @@ function renderDone(){const b=st.done,d=new Date(b.date+'T12:00:00');
     <p><button class="btn2" id="again">${t('again')}</button></p></div></section>`;
 }
 /* 临时公告：老板 12-11/13/14/15 不在（2026-12-09）。巴黎时间过了 until 当天就不再弹；关掉后同一次浏览不再弹 */
-const NOTICE={id:'xmas-hours-2026b',until:'2026-12-25',
-  zh:{h:'圣诞营业时间 ♡',rows:[['12.24','平安夜 · 休息'],['12.25','圣诞节 · 营业到 19:00']],end:'其他日子照常 12:00 – 20:00，圣诞快乐～',btn:'知道啦'},
-  fr:{h:'Horaires de Noël ♡',rows:[['24/12','Réveillon · fermé'],['25/12','Noël · fermeture à 19h']],end:'Les autres jours : 12h – 20h comme d’habitude. Joyeux Noël～',btn:'Compris'}};
+const NOTICE={id:'xmas-hours-2026c',until:'2026-12-25',
+  zh:{h:'圣诞营业时间 ♡',rows:[['12.23','营业到 19:00'],['12.24','平安夜 · 休息'],['12.25','圣诞节 · 正常营业']],end:'其他日子照常 12:00 – 20:00，圣诞快乐～',btn:'知道啦'},
+  fr:{h:'Horaires de Noël ♡',rows:[['23/12','Fermeture à 19h'],['24/12','Réveillon · fermé'],['25/12','Noël · ouvert, horaires habituels']],end:'Les autres jours : 12h – 20h comme d’habitude. Joyeux Noël～',btn:'Compris'}};
 function renderNotice(){const el=document.getElementById('notice');let seen=false;
   try{seen=sessionStorage.getItem('pipi-notice')===NOTICE.id}catch(x){}
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
